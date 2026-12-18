@@ -35,7 +35,7 @@ header h1{font-size:1rem;margin:0;font-weight:800;flex:1;min-width:0}
 #sc{display:block;width:100%;height:auto}
 #nq{margin:0;padding:8px 16px;background:#e1f1f0;border-top:1px solid var(--rule);font-size:.98rem}
 #bubble{min-height:3.6em;margin:0;padding:12px 16px;background:#f3faf9;border-top:1px solid var(--rule);font-size:1.05rem}
-#bubble::before{content:"Ata Bey: ";font-weight:800;color:var(--teal)}
+#bubble::before{content:attr(data-who) ": ";font-weight:800;color:var(--teal)}
 .panel{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px}
 #nb{background:var(--paper);background-image:repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px);border-left:6px double #d9a3a3;font-family:Caveat,cursive;font-size:1.45rem;padding:6px 14px 10px 18px;border-radius:12px;border-top:1px solid var(--rule);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 #nb h2{font-size:1.5rem;margin:0;line-height:36px;color:var(--teal2)}
@@ -61,6 +61,11 @@ button:disabled{opacity:.5;cursor:default}
 #fb{margin-top:12px;padding:12px 14px;border-radius:10px;background:#f6f4ea;font-size:.95rem}
 .k{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:800}
 #intro p{margin:.4em 0}
+.pcs{display:grid;gap:10px;margin-top:12px}
+.pc{display:flex;align-items:center;gap:14px;text-align:left;background:#f1f8f7;color:var(--ink);border:2px solid var(--rule);padding:10px 14px;width:100%}
+.pc:hover{background:#e2f1ef}
+.pc b{display:block;font-size:1.05rem}
+.pc small{color:var(--mut);font-weight:600}
 #res h2{margin:.2em 0}
 /* scene */
 #pt{transform:translateX(-120%);transition:transform 2.4s cubic-bezier(.3,.7,.3,1)}
@@ -90,10 +95,16 @@ button:disabled{opacity:.5;cursor:default}
 <div class="panel" id="intro">
 <div class="k">Hemşirelik görevi</div>
 <h2 style="margin:.2em 0">Perioperatif dönem</h2>
-<p>Ata Bedir (54) ameliyat olmak için hastaneye geldi. Hemşire olarak onu üç dönemden geçirip sağlıkla <b>taburcu</b> edeceksin.</p>
+<p>Bir hasta seçeceksin. Hemşire olarak onu üç dönemden geçirip sağlıkla <b>taburcu</b> edeceksin.</p>
 <div class="chips" style="margin:12px 0"><span class="chip">1 · Preoperatif</span><span class="chip">2 · İntraoperatif</span><span class="chip">3 · Postoperatif</span><span class="chip">Taburcu</span></div>
-<p>Her dönemde kısa görevler seni bekliyor. Ata Bey'in güvenliği ve rahatı senin ellerinde.</p>
+<p>Her dönemde kısa görevler seni bekliyor. Hastanın güvenliği ve rahatı senin ellerinde.</p>
 <p style="margin-top:14px"><button id="go">Başla</button></p>
+</div>
+
+<div class="panel" id="pick" hidden>
+<div class="k">Hasta seçimi</div>
+<h2 style="margin:.2em 0">Hangi hastayla oynamak istersin?</h2>
+<div class="pcs" id="pcs"></div>
 </div>
 
 <div id="scw" hidden>
@@ -102,24 +113,7 @@ button:disabled{opacity:.5;cursor:default}
 <rect x="296" y="26" width="86" height="58" rx="6" fill="#16323a"/>
 <polyline class="ecg" points="304,56 322,56 328,42 334,70 340,56 372,56" fill="none" stroke="#5ee08a" stroke-width="2.4"/>
 <path d="M60 0v18M60 18l-22 14h44z" stroke="#9db8b8" stroke-width="3" fill="#e9f3f2"/>
-<g id="pt">
-<rect x="64" y="160" width="280" height="12" rx="5" fill="#e8eeee" stroke="#8aa5a8"/>
-<path d="M90 172v18M320 172v18" stroke="#6d8a8e" stroke-width="5"/>
-<circle cx="90" cy="196" r="9" fill="#44585c"/><circle cx="320" cy="196" r="9" fill="#44585c"/>
-<rect x="72" y="140" width="62" height="22" rx="9" fill="#fff"/>
-<g class="breath">
-<rect x="132" y="116" width="205" height="46" rx="16" fill="#7dbfc4"/>
-<path d="M200 118v42M270 118v42" stroke="#5aa3a9" stroke-width="2"/>
-</g>
-<ellipse cx="110" cy="124" rx="29" ry="27" fill="#f2c6a0"/>
-<path d="M82 118c2-24 54-24 56 0c-10-10-44-10-56 0z" fill="#8a8f98"/>
-<g class="blink"><circle cx="100" cy="122" r="2.6" fill="#2a1d14"/><circle cx="120" cy="122" r="2.6" fill="#2a1d14"/></g>
-<line id="bl" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/><line id="br" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/>
-<circle cx="93" cy="132" r="4" fill="#f0a08a" opacity=".5"/><circle cx="127" cy="132" r="4" fill="#f0a08a" opacity=".5"/>
-<path id="mouth" fill="none" stroke="#7a2e2e" stroke-width="2.2" stroke-linecap="round"/>
-<ellipse id="mo" cx="110" cy="136" rx="5" ry="3" fill="#7a2e2e"/>
-<path id="sw" d="M134 108q4 7 0 10q-4-3 0-10z" fill="#6fb7e6" opacity="0"/>
-</g>
+<g id="pt"></g>
 </svg>
 <p id="nq" hidden></p>
 <p id="bubble"></p>
@@ -152,7 +146,10 @@ button:disabled{opacity:.5;cursor:default}
 const $=s=>document.querySelector(s);
 const TR={'ı':'i','ğ':'g','ü':'u','ş':'s','ö':'o','ç':'c'};
 const fold=s=>s.replace(/İ/g,'i').toLowerCase().replace(/\u0307/g,'').replace(/[ığüşöç]/g,c=>TR[c]).replace(/:/g,'.').replace(/\s+/g,'');
-const F=[
+const OK1='Duyguyu kabul etmek ve güven vermek hastanın kaygısını azaltır.',BAD1='Duyguyu küçümsemek hastanın kendini anlaşılmamış hissetmesine yol açar.';
+const PR={
+ata:{id:'ata',name:'Ata Bedir',call:'Ata Bey',age:54,tag:'Erkek hasta',look:'ata',kid:false,gown:'#7dbfc4',gown2:'#5aa3a9',vo:{male:true},
+F:[
 {l:'Ad soyad',a:['atabedir'],say:'Adım Ata Bedir.'},
 {l:'Yaş',a:['54'],say:'Elli dört yaşındayım.'},
 {l:'Kilo (kg)',a:['68'],say:'Altmış sekiz kiloyum.'},
@@ -161,27 +158,99 @@ const F=[
 {l:'Kronik hastalık',a:['yok'],q:'Herhangi bir kronik hastalığınız var mı?',say:'Kronik rahatsızlığım yok.'},
 {l:'Düzenli ilaç',a:['yok'],q:'Düzenli kullandığınız bir ilaç var mı, kan sulandırıcı gibi?',say:'Devamlı kullandığım ilaç yok.'},
 {l:'Geçirilmiş ameliyat',a:['apandisit','apendisit','apendektomi'],q:'Daha önce ameliyat oldunuz mu?',say:'Evet, on yıl önce apandisit ameliyatı oldum.'},
-{l:'Son yemek',h:'ss.dd',a:['22.00','2200'],say:'Dün gece saat yirmi iki sıfır sıfırda son yemeğimi yedim.'}];
-const S=[{c:'Merhaba. Bu hastanelerin içi hep böyle soğuk mu oluyor?'},{c:'Neyse, sizi karşımda görünce biraz rahatladım.'},{f:0},
+{l:'Son yemek',h:'ss.dd',a:['22.00','2200'],say:'Dün gece saat yirmi iki sıfır sıfırda son yemeğimi yedim.'}],
+S:[{c:'Merhaba. Bu hastanelerin içi hep böyle soğuk mu oluyor?'},{c:'Neyse, sizi karşımda görünce biraz rahatladım.'},{f:0},
 {c:'Torunum bugün sınava giriyor, bir de onu düşünüyorum.'},{f:1},{f:2},
-{c:'Evde kedimi komşuya emanet ettim, umarım mama vermeyi unutmaz.'},{f:3},{f:4},{f:5},{f:6},{f:7},
-{c:'Aman, çok şey yazdırdım size, kusura bakmayın.'},{f:8}];
-const R=[
-{p:'Çok korkuyorum. Ya uyanamazsam?',g:'Korkmanız çok doğal Ata Bey. Anestezi ekibi ameliyat boyunca sizi yakından izleyecek, biz de yanınızdayız.',b:'Aman, bu ameliyatı herkes oluyor, abartmayın.',fg:'Duyguyu kabul etmek ve güven vermek hastanın kaygısını azaltır.',fb:'Duyguyu küçümsemek hastanın kendini anlaşılmamış hissetmesine yol açar.'},
+{f:3},{f:4},{f:5},{f:6},{f:7},
+{c:'Aman, çok şey yazdırdım size, kusura bakmayın.'},{f:8}],
+R:[
+{p:'Çok korkuyorum. Ya uyanamazsam?',g:'Korkmanız çok doğal Ata Bey. Anestezi ekibi ameliyat boyunca sizi yakından izleyecek, biz de yanınızdayız.',b:'Aman, bu ameliyatı herkes oluyor, abartmayın.',fg:OK1,fb:BAD1},
 {p:'Ameliyattan sonra canım çok yanar mı?',g:'Ağrınızı düzenli olarak soracağız ve ilaçla kontrol edeceğiz. Ağrınız olursa hemen söylemeniz yeterli.',b:'Biraz çekersiniz ama katlanırsınız.',fg:'Doğru bilgi ve ağrı yönetimi planı hastaya kontrol hissi verir.',fb:'Belirsiz ve korkutucu bir cevap kaygıyı artırır.'},
 {p:'Ameliyathanede neler olacak? Bilmediğim için endişeleniyorum.',g:'Size adım adım anlatacağım: önce monitörleri bağlayacağız, sonra anestezi ekibi sizinle ilgilenecek.',b:'Sorular sormayın, doktor her şeyi biliyor.',fg:'Süreci anlatmak bilinmezliği azaltır ve güveni artırır.',fb:'Soruyu geçiştirmek hastanın güvenini zedeler.'},
 {p:'Ailem dışarıda bekliyor. Onlardan haber alabilecek miyim?',g:'Ameliyat bitince ailenize bilgi verilecek. Uyandığınızda da sizi görebilecekler.',b:'Şu an bunu düşünmeyin, işimize bakalım.',fg:'Sosyal desteğin sürdüğünü bilmek hastayı rahatlatır.',fb:'Hastanın önem verdiği konuyu geçiştirmek kaygıyı büyütür.'},
-{p:'Elim titriyor. Elimi tutar mısınız?',g:'Tabii Ata Bey, buradayım. Birlikte derin nefes alalım, ben yanınızda olacağım.',b:'Vaktim yok, başka hastalarım da var.',fg:'Varlığınız ve dokunsal destek, güçlü bir terapötik iletişim yöntemidir.',fb:'İlgisizlik hastanın yalnız ve çaresiz hissetmesine neden olur.'}];
-
+{p:'Elim titriyor. Elimi tutar mısınız?',g:'Tabii Ata Bey, buradayım. Birlikte derin nefes alalım, ben yanınızda olacağım.',b:'Vaktim yok, başka hastalarım da var.',fg:'Varlığınız ve dokunsal destek, güçlü bir terapötik iletişim yöntemidir.',fb:'İlgisizlik hastanın yalnız ve çaresiz hissetmesine neden olur.'}],
+pa:[{q:'Oh, böyle daha rahat. Torunum sınavı geçmiş mi acaba?',g:'Geçmiş Ata Bey, hem de iyi bir notla.',b:'Bilmiyorum Ata Bey, şu an bakamam.',w:'Hastayı geçiştirme. Kısa da olsa ilgiyle cevap ver.'},
+{q:'Ohh, omuzlarım düştü. Torunum beni arayıp sordu mu acaba?',g:'Evet Ata Bey, sizi sordu. Uyanınca onunla konuşabilirsiniz.',b:'Torununuzun şu an önemi yok Ata Bey.',w:'Hastanın endişesini küçümseme. Kısa bir cevap onu rahatlatır.'}],
+ln:{dizzy:'Başım biraz döndü evladım.',ok:'Geçti, iyiyim şimdi.',relief:'Nefes alınca içim açıldı evladım.',thanks:'Allah razı olsun sizden evladım. Çok sağ olun.',bye:'Çok sağ olun evladım. Eve gidip torunumu göreceğim.'}},
+sevim:{id:'sevim',name:'Sevim Aydın',call:'Sevim Hanım',age:47,tag:'Kadın hasta',look:'sevim',kid:false,gown:'#c6b3ea',gown2:'#9d86cf',vo:{male:false},
+F:[
+{l:'Ad soyad',a:['sevimaydin'],say:'Adım Sevim Aydın.'},
+{l:'Yaş',a:['47'],say:'Kırk yedi yaşındayım.'},
+{l:'Kilo (kg)',a:['62'],say:'Altmış iki kiloyum.'},
+{l:'Kan grubu',h:'örn. 0+',a:['0+','0rh+','0rh(+)'],say:'Kan grubum sıfır Rh pozitif.'},
+{l:'Alerji',a:['lateks','lateksa'],say:'Lateks alerjim var, eldivenlerden sonra ellerim kızarıyor.'},
+{l:'Kronik hastalık',a:['reflu','reflusu','midereflusu'],q:'Herhangi bir kronik hastalığınız var mı?',say:'Mide reflüm var ama ilaç kullanmıyorum, diyetle idare ediyorum.'},
+{l:'Düzenli ilaç',a:['yok'],q:'Düzenli kullandığınız bir ilaç var mı, kan sulandırıcı gibi?',say:'Devamlı kullandığım ilaç yok.'},
+{l:'Geçirilmiş ameliyat',a:['sezaryen','sezeryan'],q:'Daha önce ameliyat oldunuz mu?',say:'Evet, on beş yıl önce sezaryenle doğum yaptım.'},
+{l:'Son yemek',h:'ss.dd',a:['21.30','2130'],say:'Dün akşam saat yirmi bir otuzda son yemeğimi yedim.'}],
+S:[{c:'Merhaba, günaydın. Burası ne kadar da soğuk.'},{c:'Üstümde bu önlük var, yine de üşüyorum.'},{f:0},
+{c:"Evde kedim Pamuk'u komşuya emanet ettim, umarım mama vermeyi unutmaz."},{f:1},{f:2},
+{f:3},{f:4},{f:5},{f:6},{f:7},
+{c:'Çok şey yazdırdım size, kusura bakmayın.'},{f:8}],
+R:[
+{p:'Ameliyat olacağım ama çok korkuyorum. Ya bir şey olursa?',g:'Korkmanız çok doğal Sevim Hanım. Anestezi ekibi ameliyat boyunca sizi yakından izleyecek, biz de yanınızdayız.',b:'Aman, bu ameliyatı herkes oluyor, abartmayın.',fg:OK1,fb:BAD1},
+{p:'Ameliyattan sonra çok ağrım olur mu?',g:'Ağrınızı düzenli olarak soracağız ve gerekirse ilaçla kontrol edeceğiz. Ağrınız olursa hemen söylemeniz yeterli.',b:'Biraz çekersiniz ama katlanırsınız.',fg:'Doğru bilgi ve ağrı yönetimi planı hastaya kontrol hissi verir.',fb:'Belirsiz ve korkutucu bir cevap kaygıyı artırır.'},
+{p:'Ameliyatta neler olacak? Beni nasıl uyutacaklar?',g:'Size adım adım anlatacağım: önce monitörleri bağlayacağız, sonra anestezi ekibi sizi uyutacak ve uyanana kadar yanınızda olacak.',b:'Sorular sormayın, doktor her şeyi biliyor.',fg:'Süreci anlatmak bilinmezliği azaltır ve güveni artırır.',fb:'Soruyu geçiştirmek hastanın güvenini zedeler.'},
+{p:'Ailem dışarıda bekliyor. Onlardan haber alabilecek miyim?',g:'Ameliyat bitince ailenize bilgi verilecek. Uyandığınızda da sizi görebilecekler.',b:'Şu an bunu düşünmeyin, işimize bakalım.',fg:'Sosyal desteğin sürdüğünü bilmek hastayı rahatlatır.',fb:'Hastanın önem verdiği konuyu geçiştirmek kaygıyı büyütür.'},
+{p:'Elim titriyor. Elimi tutar mısınız?',g:'Tabii Sevim Hanım, buradayım. Birlikte derin nefes alalım, ben yanınızda olacağım.',b:'Vaktim yok, başka hastalarım da var.',fg:'Varlığınız ve dokunsal destek, güçlü bir terapötik iletişim yöntemidir.',fb:'İlgisizlik hastanın yalnız ve çaresiz hissetmesine neden olur.'}],
+pa:[{q:"Oh, böyle daha rahat. Kedim Pamuk'u beslemişler mi acaba? Aç kalmasın hayvancağız.",g:'Evet Sevim Hanım, beslemişler. Hiç merak etmeyin.',b:'Kedinin şu an önemi yok Sevim Hanım.',w:'Hastanın endişesini küçümseme. Kısa da olsa ilgiyle cevap ver.'},
+{q:"Ohh, omuzlarım düştü. Eve gidince Pamuk'u hemen görebilecek miyim?",g:'Tabii Sevim Hanım, Pamuk sizi evde bekliyor olacak.',b:'Önce iyileşmeye bakın, kedi sonra.',w:'Hastanın önem verdiği şeyi küçümseme. Kısa bir cevap onu rahatlatır.'}],
+ln:{dizzy:'Başım biraz döndü.',ok:'Geçti, iyiyim şimdi.',relief:'Nefes alınca içim açıldı.',thanks:'Allah razı olsun sizden, çok sağ olun.',bye:"Çok teşekkür ederim. Eve gidip Pamuk'a kavuşacağım!"}},
+emre:{id:'emre',name:'Emre Çatal',call:'Emre',age:8,tag:'Çocuk hasta',look:'emre',kid:true,gown:'#9fd0f5',gown2:'#6fb0e6',vo:{male:false,kid:true},
+F:[
+{l:'Ad soyad',a:['emrecatal'],say:'Adım Emre Çatal.'},
+{l:'Yaş',a:['8'],say:'Sekiz yaşındayım.'},
+{l:'Kilo (kg)',a:['28'],say:'Yirmi sekiz kiloyum.'},
+{l:'Kan grubu',h:'örn. 0+',a:['b+','brh+','brh(+)'],say:'Kan grubum B Rh pozitif, annem söyledi.'},
+{l:'Alerji',a:['fistik','yerfistigi'],say:'Fıstığa alerjim var, yersem boğazım kaşınıyor.'},
+{l:'Kronik hastalık',a:['yok'],q:'Herhangi bir kronik hastalığın var mı?',say:'Hayır, hiçbir hastalığım yok.'},
+{l:'Düzenli ilaç',a:['yok'],q:'Düzenli kullandığın bir ilaç var mı?',say:'Hayır, ilaç içmiyorum.'},
+{l:'Geçirilmiş ameliyat',a:['yok'],q:'Daha önce ameliyat oldun mu?',say:'Hayır, ilk kez ameliyat olacağım.'},
+{l:'Son yemek',h:'ss.dd',a:['20.00','2000'],say:'Dün akşam saat yirmide makarna yedim.'}],
+S:[{c:'Merhaba! Bu yatak amma yüksek.'},{f:0},
+{c:'Bu bilgisayarda oyun yok mu?'},{f:1},{f:2},{f:3},{f:4},{f:5},{f:6},{f:7},
+{c:'Çok soru soruyorsunuz ama olsun.'},{f:8}],
+R:[
+{p:'Ben korkuyorum. Ameliyatta canım yanacak mı?',g:'Korkman çok doğal Emre. Seni uyutacağız, hiçbir şey hissetmeyeceksin. Biz hep yanında olacağız.',b:'Korkacak bir şey yok, büyük çocuklar korkmaz.',fg:'Çocuğun korkusunu kabul etmek ve basit, dürüst bir dille güven vermek kaygıyı azaltır.',fb:'Duyguyu küçümsemek çocuğun korkusunu saklamasına ve daha çok kaygılanmasına yol açar.'},
+{p:'Ameliyattan sonra ne olacak? Ailemi görecek miyim?',g:'Uyandığında ailenle görüşebileceksin. Ameliyat bitince onlara haber vereceğiz.',b:'Şimdi bunu düşünme, işimize bakalım.',fg:'Aile desteğinin süreceğini bilmek çocuğu rahatlatır.',fb:'Çocuğun önem verdiği konuyu geçiştirmek kaygıyı büyütür.'},
+{p:'Beni nasıl uyutacaklar? Acı bir ilaç mı?',g:'Önce sana bir maske takacağız. Derin nefes alınca uykuya dalacaksın, hiç acımayacak.',b:'Acı olacak ama dayanırsın.',fg:'Çocuğun anlayacağı basit bir dille süreci anlatmak korkuyu azaltır.',fb:'Korkutucu ve belirsiz bir cevap çocuğun kaygısını artırır.'},
+{p:'Tabletimi yanıma alabilir miyim? Sıkılırsam oynarım.',g:'Tabletin ameliyattan sonra yanında olacak Emre. Şimdi onu güvenli bir yerde saklıyoruz.',b:'Tablet falan yok, şimdi sırası değil.',fg:'Çocuğun önem verdiği şeyi dikkate almak ve söz vermek güveni artırır.',fb:'Çocuğun ilgi alanını reddetmek işbirliğini azaltır ve kaygıyı büyütür.'},
+{p:'Elim titriyor. Elimi tutar mısın?',g:'Tabii Emre, buradayım. Birlikte derin nefes alalım, ben yanında olacağım.',b:'Vaktim yok, başka hastalarım da var.',fg:'Varlığınız ve dokunsal destek, çocuk için güçlü bir güven kaynağıdır.',fb:'İlgisizlik çocuğun yalnız ve çaresiz hissetmesine neden olur.'}],
+pa:[{q:'Oh, yatak yükseldi! Tabletimi ne zaman verecekler?',g:'Biraz iyileşince tabletini vereceğiz Emre, söz.',b:'Tablet falan yok, şimdi sırası değil.',w:'Çocuğun isteğini sert bir dille reddetme. Kısa ve nazik bir söz ver.'},
+{q:'Omuzlarım rahatladı. Tablet verir misiniz, bir tek oyun oynayacağım?',g:'Nefes egzersizi bitince birlikte bakalım Emre.',b:'Hayır, tablet yok, uslu dur.',w:'Çocuğun isteğini sert bir dille reddetme. Kısa ve nazik bir söz ver.'}],
+ln:{dizzy:'Başım biraz döndü.',ok:'Geçti, iyiyim şimdi.',relief:'Nefes alınca daha iyi oldum.',thanks:'Çok teşekkür ederim! Şimdi tabletimi alabilir miyim?',bye:'Teşekkürler! Eve gidince tabletimle oynayacağım.'}}
+};
+let F,S,R,P=null;
+const Y=(a,c)=>P&&P.kid?c:a;
+function headFront(P,ids){const I=n=>ids?` id="${n}"`:'',kid=P.kid,sv=P.look==='sevim';let back='',front='',ears='',extra='',mc=sv?'#b03a48':'#7a2e2e';
+if(sv){back='<path d="M76 120C64 152 68 178 84 182L136 182C152 178 156 152 144 120Z" fill="#5b3524"/>';front='<path d="M79 128C75 82 145 82 141 128C131 112 122 104 110 104C98 104 89 112 79 128Z" fill="#5b3524"/><path d="M110 98Q104 108 96 114" fill="none" stroke="#7a4a33" stroke-width="1.6" stroke-linecap="round"/><path d="M80 120c-4 18-4 36 2 52l9-3c-4-14-5-32-3-49z" fill="#5b3524"/><path d="M140 120c4 18 4 36-2 52l-9-3c4-14 5-32 3-49z" fill="#5b3524"/>';extra='<path d="M96 119l-3-2M124 119l3-2" stroke="#2a1d14" stroke-width="1.6" stroke-linecap="round"/>'}
+else if(kid){ears='<circle cx="81" cy="127" r="5.5" fill="#f2c6a0"/><circle cx="139" cy="127" r="5.5" fill="#f2c6a0"/>';front='<path d="M80 121c0-31 60-31 60 0z" fill="#e25555"/><rect x="79" y="116" width="62" height="9" rx="4.5" fill="#b93b3b"/><circle cx="110" cy="95" r="7" fill="#f5d04b"/>';extra='<circle cx="101" cy="134" r="1.2" fill="#c98b6a"/><circle cx="105" cy="137" r="1.2" fill="#c98b6a"/><circle cx="119" cy="134" r="1.2" fill="#c98b6a"/><circle cx="115" cy="137" r="1.2" fill="#c98b6a"/>'}
+else{front='<path d="M82 118c2-24 54-24 56 0c-10-10-44-10-56 0z" fill="#8a8f98"/>';extra='<path d="M99 134q5-3 11 0q6-3 11 0" fill="none" stroke="#8a8f98" stroke-width="3" stroke-linecap="round"/>'}
+const er=kid?3.3:2.6;
+return `${back}<ellipse cx="110" cy="124" rx="29" ry="27" fill="#f2c6a0"/>${ears}${front}<g class="blink"><circle cx="100" cy="122" r="${er}" fill="#2a1d14"/><circle cx="120" cy="122" r="${er}" fill="#2a1d14"/></g>${extra}
+<line${I('bl')} x1="93" y1="112" x2="106" y2="111" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/><line${I('br')} x1="127" y1="112" x2="114" y2="111" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/>
+<circle cx="93" cy="132" r="4" fill="#f0a08a" opacity=".5"/><circle cx="127" cy="132" r="4" fill="#f0a08a" opacity=".5"/>
+<path${I('mouth')} d="M100 138Q110 144 120 138" fill="none" stroke="${mc}" stroke-width="2.2" stroke-linecap="round"/>${ids?`<ellipse id="mo" cx="110" cy="136" rx="5" ry="3" fill="${mc}"/><path id="sw" d="M134 108q4 7 0 10q-4-3 0-10z" fill="#6fb7e6" opacity="0"/>`:''}`}
+function avatar(p){return `<svg viewBox="58 84 104 104" width="64" height="64" aria-hidden="true" style="flex:none;border-radius:50%;background:#dcecf0">${headFront(p,false)}</svg>`}
+function buildScene(){const kid=P.kid;$('#pt').innerHTML=`<rect x="64" y="160" width="280" height="12" rx="5" fill="#e8eeee" stroke="#8aa5a8"/>
+<path d="M90 172v18M320 172v18" stroke="#6d8a8e" stroke-width="5"/>
+<circle cx="90" cy="196" r="9" fill="#44585c"/><circle cx="320" cy="196" r="9" fill="#44585c"/>
+<rect x="72" y="140" width="62" height="22" rx="9" fill="#fff"/>
+<g class="breath"><rect x="132" y="${kid?126:116}" width="${kid?150:205}" height="${kid?36:46}" rx="16" fill="${P.gown}"/><path d="M${kid?190:200} ${kid?128:118}v${kid?32:42}M${kid?240:270} ${kid?128:118}v${kid?32:42}" stroke="${P.gown2}" stroke-width="2"/></g>
+${headFront(P,true)}`}
+function showPick(){hideAll();$('#phn').textContent='Hasta seçimi';$('#prog').textContent='';
+$('#pcs').innerHTML=Object.values(PR).map(p=>`<button class="pc" type="button" data-id="${p.id}">${avatar(p)}<span><b>${p.name}</b><small>${p.age} yaş · ${p.tag}</small></span></button>`).join('');
+document.querySelectorAll('.pc').forEach(b=>b.onclick=()=>choosePatient(b.dataset.id));$('#pick').hidden=false;window.scrollTo(0,0)}
+function choosePatient(id){P=PR[id];F=P.F;S=P.S;R=P.R;i=0;fi=-1;r=0;v=55;phaseIntro('pre',startPre)}
 let tok=0,cur=null,speakOn=true,i=0,fi=-1,v=55,r=0;
 const PHN={pre:'Preoperatif dönem',intra:'İntraoperatif dönem',post:'Postoperatif dönem'};
 function stat(ph,k,n,name){$('#phn').textContent=PHN[ph];$('#prog').textContent=`Aşama ${k}/${n} · ${name}`}
-let voices=[],VF=null,VM=null,VFok=false;
+let voices=[],VF=null,VM=null,VFok=false,FS=[];
 function loadV(){try{voices=speechSynthesis.getVoices().filter(x=>/^tr/i.test(String(x.lang).replace('_','-')))}catch(e){}
 const fem=/filiz|yelda|emel|seda|zeynep|lale|female|kad[ıi]n|google/i,mal=/tolga|cem\b|ahmet|emre|erkek|\bmale\b/i;
 const isF=x=>fem.test(x.name)&&!mal.test(x.name),isM=x=>mal.test(x.name),rk=(a,b)=>(a.localService?0:1)-(b.localService?0:1);
 const fs=voices.filter(isF).sort(rk),ms=voices.filter(isM).sort(rk);
-VF=fs[0]||voices.find(x=>!isM(x))||voices[0]||null;VFok=!!fs[0];
+FS=fs;VF=fs[0]||voices.find(x=>!isM(x))||voices[0]||null;VFok=!!fs[0];
 VM=ms[0]||voices.find(x=>x!==VF&&!isF(x))||null;if(VM===VF)VM=null}
 try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
 let sq=Promise.resolve(),sgen=0;window._u=[];
@@ -194,8 +263,13 @@ let fin=false;const to=setTimeout(()=>f(),Math.max(4000,t.length*150+2500));
 const f=()=>{if(fin)return;fin=true;clearTimeout(to);res()};
 const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';
 const me=role==='me';if(!VF)loadV();
-try{const vv=me?VF:(VM||VF);if(vv)u.voice=vv}catch(e){}
-u.pitch=me?(VM&&VFok?1:1.25):(VM?.9:.6);u.rate=me?1:.92;
+const vo=(P&&P.vo)||{male:true};
+let vv=VF,pt=1,rt=1;
+if(me){pt=VM&&VFok?1:1.25}
+else if(vo.male){vv=VM||VF;pt=VM?.95:.6;rt=.92}
+else{const k=vo.kid?2:1;vv=FS[k]||FS[1]||VF;const same=vv===VF;pt=vo.kid?(same?1.6:1.3):(same?.88:1);rt=vo.kid?1.05:.95}
+try{if(vv)u.voice=vv}catch(e){}
+u.pitch=pt;u.rate=rt;
 u.onend=u.onerror=f;window._u.push(u);if(window._u.length>8)window._u.shift();
 const gap=intr?100:(lastRole&&lastRole!==role?350:150);lastRole=role;
 setTimeout(()=>{if(gen!==sgen){f();return}try{speechSynthesis.speak(u)}catch(e){f()}},gap)}));
@@ -222,9 +296,9 @@ if(A.includes(x)){fi=-1;el.disabled=true;const row=$('#r'+k);row.classList.remov
 else if(x&&(force||x.length>=Math.max(...A.map(a=>a.length)))){const row=$('#r'+k);row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake');el.value='';$('#msg').textContent='Yanlış yazdın. Tekrar dinle ve yeniden dene.'}}
 function next(){if(i>=S.length){setTimeout(startEmo,700);return}const s=S[i++];
 if(s.c){say(s.c,next,false,null)}else{fi=s.f;const row=$('#r'+fi),el=$('#i'+fi);row.classList.add('cur');el.disabled=false;stat('pre',1,2,`Hasta bilgi formu · ${fi+1}/${F.length}`);say(F[fi].say,()=>el.focus(),true,F[fi].q||null)}}
-$('#go').onclick=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}phaseIntro('pre',startPre)};
-function startPre(){$('#scw').hidden=false;$('#nb').hidden=false;buildRows();setV(55);stat('pre',1,2,'Hasta bilgi formu');
-const p=$('#pt');void p.getBoundingClientRect();p.classList.add('in');setMood(70);setTimeout(next,2700)}
+$('#go').onclick=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}showPick()};
+function startPre(){buildScene();$('#bubble').dataset.who=P.call;$('#scw').hidden=false;$('#nb').hidden=false;buildRows();setV(55);stat('pre',1,2,'Hasta bilgi formu');
+const p=$('#pt');p.classList.remove('in');void p.getBoundingClientRect();p.classList.add('in');setMood(70);setTimeout(next,2700)}
 const rp=()=>{if(cur)say(cur.t,(cur.keep||!cur.fired)?cur.done:null,cur.keep,cur.pre)};$('#rep').onclick=rp;$('#rep2').onclick=rp;
 $('#snd').onclick=e=>{speakOn=!speakOn;e.target.textContent='Ses: '+(speakOn?'açık':'kapalı');if(!speakOn&&window.speechSynthesis){sgen++;try{speechSynthesis.cancel()}catch(x){}}};
 function startEmo(){$('#nb').hidden=true;$('#emo').hidden=false;$('#bw').hidden=false;setV(55);round()}
@@ -236,9 +310,10 @@ function pick(b){const q=R[r],ok=b.dataset.ok==='1';document.querySelectorAll('.
 if(!ok)b.classList.add('badc');setV(v+(ok?12:-20));
 $('#fb').hidden=false;$('#fb').innerHTML=`<b>${ok?'Doğru seçim (+12)':'Hastayı rahatlatmadı (−20)'}</b><br>${ok?q.fg:q.fb}`;
 const ans=b.textContent,myR=r;$('#nq').textContent='Sen: '+ans;$('#nq').hidden=false;
-speakP(ans,'me',true).then(()=>{if(r!==myR)return;say(ok?'Teşekkür ederim, içim biraz rahatladı.':'Ah… bu hiç iyi gelmedi bana.',()=>{if(r!==myR)return;setTimeout(()=>{if(r!==myR)return;r++;if(r<R.length)round();else finish()},1600)})})}
-function finish(){$('#emo').hidden=true;$('#res').hidden=false;$('#nq').hidden=true;const pass=v>=50;
-const t=v>=70?['Harika bir hemşire iletişimi','Ata Bey sakin ve güvende hissediyor, ameliyata hazır.']:pass?['İyi, ama geliştirilebilir','Ata Bey biraz rahatladı. Duyguyu kabul etmeye ve açıklayıcı olmaya biraz daha odaklan.']:['Ata Bey hâlâ çok kaygılı','Ruh hali puanı 50\'nin altında kaldı. Ata Bey bu kaygıyla ameliyata alınamaz. Önce duyguyu kabul et, sonra bilgi ver ve yanında olduğunu hissettir. Emosyonel hazırlığı tekrar yapmalısın.'];
+const nx=()=>{if(r!==myR)return;setTimeout(()=>{if(r!==myR)return;r++;if(r<R.length)round();else finish()},1600)};
+speakP(ans,'me',true).then(()=>{if(r!==myR)return;if(myR%2===0)say(ok?'Teşekkür ederim, içim biraz rahatladı.':'Ah… bu hiç iyi gelmedi bana.',nx);else nx()})}
+function finish(){$('#emo').hidden=true;$('#res').hidden=false;$('#nq').hidden=true;const pass=v>=50,c=P.call;
+const t=v>=70?['Harika bir hemşire iletişimi',`${c} sakin ve güvende hissediyor, ameliyata hazır.`]:pass?['İyi, ama geliştirilebilir',`${c} biraz rahatladı. Duyguyu kabul etmeye ve açıklayıcı olmaya biraz daha odaklan.`]:[`${c} hâlâ çok kaygılı`,`Ruh hali puanı 50'nin altında kaldı. ${c} bu kaygıyla ameliyata alınamaz. Önce duyguyu kabul et, sonra bilgi ver ve yanında olduğunu hissettir. Emosyonel hazırlığı tekrar yapmalısın.`];
 say(pass?'Teşekkürler, kendimi çok daha iyi hissediyorum.':'Hâlâ çok korkuyorum…',null);
 $('#res').innerHTML=`<div class="k">Sonuç</div><h2>${t[0]}</h2><p>Ruh hali puanı: <b>${v}/100</b></p><p>${t[1]}</p><p style="display:flex;gap:10px;flex-wrap:wrap">${pass?'<button type="button" onclick="phaseIntro(\'intra\',startIntra)">Devam: İntraoperatif dönem</button>':'<button type="button" onclick="retryEmo()">Emosyonel hazırlığı tekrar oyna</button>'}</p>`}
 function retryEmo(){tok++;$('#res').hidden=true;$('#emo').hidden=false;r=0;setV(55);$('#fb').hidden=true;$('#opts').innerHTML='';round()}
@@ -381,7 +456,7 @@ const PT=['Solunum egzersizi','Monitör takibi','Erken mobilizasyon'];
 let RUN=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const GP=me=>p=>Promise.resolve(p).then(v=>me===RUN?v:new Promise(()=>{}));
-function line(ch,who,t){const p=document.createElement('p');p.className='ln '+who;const b=document.createElement('b');b.textContent=(who==='me'?'Sen':'Ata Bey')+': ';p.append(b,t);ch.append(p);while(ch.children.length>4)ch.firstChild.remove();return speakP(t,who)}
+function line(ch,who,t){const p=document.createElement('p');p.className='ln '+who;const b=document.createElement('b');b.textContent=(who==='me'?'Sen':P.call)+': ';p.append(b,t);ch.append(p);while(ch.children.length>4)ch.firstChild.remove();return speakP(t,who)}
 function showP(n){document.querySelectorAll('#po .gm').forEach((g,k)=>g.classList.toggle('on',k===n));stat('post',n+1,3,PT[n]);window.scrollTo(0,0)}
 function choose(box,good,bad,warn){return new Promise(res=>{const o=[{t:good,ok:1},{t:bad,ok:0}];if(Math.random()<.5)o.reverse();
 box.innerHTML='<div class="k" style="margin-top:8px">Ne cevap verirsin?</div>'+o.map(x=>`<button class="opt" type="button" data-ok="${x.ok}"></button>`).join('')+'<p class="hint wm" style="margin-top:8px;color:var(--bad)"></p>';
@@ -395,7 +470,7 @@ btn.oncontextmenu=e=>e.preventDefault();
 btn.onpointerdown=e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}t0=performance.now();raf=requestAnimationFrame(tick)};
 btn.onpointerup=btn.onpointercancel=stop;set(0)})}
 
-function buildPost(){const mk=(id,x,y,hid)=>`<g class="mk" id="${id}"${hid?' hidden':''}><circle class="d" cx="${x}" cy="${y}" r="10"/><circle class="h" cx="${x}" cy="${y}" r="24"/></g>`;
+function buildPost(){const PK=P.kid?{tx:150,ty:128,tl:76,th:24,cx:188,crx:20,sx:172,sr:9}:{tx:134,ty:124,tl:92,th:28,cx:178,crx:26,sx:156,sr:11};const mk=(id,x,y,hid)=>`<g class="mk" id="${id}"${hid?' hidden':''}><circle class="d" cx="${x}" cy="${y}" r="10"/><circle class="h" cx="${x}" cy="${y}" r="24"/></g>`;
 const rows=VT.map((v,i)=>`<div class="mr" id="poR${i}"><canvas width="480" height="60"></canvas><div class="mv" style="color:${v.col}"><small>${v.n}<br>alt sınır ${v.lim} ${v.u}</small><b id="poV${i}">${v.base}</b></div></div>`).join('');
 const btns=VT.map((v,i)=>`<button class="vb" type="button" data-i="${i}" style="background:${v.col}">${v.n}</button>`).join('');
 $('#po').innerHTML=`
@@ -405,11 +480,11 @@ $('#po').innerHTML=`
 <rect x="120" y="166" width="215" height="8" rx="3" fill="#8aa5a8"/><path d="M140 174v22M315 174v22" stroke="#8aa5a8" stroke-width="5"/><circle cx="140" cy="199" r="7" fill="#44585c"/><circle cx="315" cy="199" r="7" fill="#44585c"/>
 <rect x="220" y="150" width="115" height="16" rx="7" fill="#e8eeee" stroke="#8aa5a8"/>
 <g id="poBk"><rect x="128" y="150" width="94" height="16" rx="7" fill="#e8eeee" stroke="#8aa5a8"/>
-<rect x="134" y="124" width="92" height="28" rx="14" fill="#7dbfc4"/><ellipse id="poChest" cx="178" cy="136" rx="26" ry="10" fill="#9bdadf"/>
-<g transform="translate(114 136)"><circle r="16" fill="#f2c6a0"/><path d="M0 -16A16 16 0 0 0 0 16Z" fill="#9aa0a8"/><circle cx="4" cy="-8" r="2" fill="#2a1d14"/><circle cx="0" cy="-17" r="3" fill="#f2c6a0"/><rect x="3" y="-16" width="8" height="3" rx="1.5" fill="#9aa0a8"/></g>
-<g id="poSh" style="transform:translateY(-9px)"><circle cx="156" cy="136" r="11" fill="#5aa3a9"/></g>
-${mk('poMkS',156,136,1)}</g>
-<rect x="222" y="134" width="108" height="18" rx="9" fill="#7dbfc4"/><rect x="322" y="128" width="14" height="22" rx="5" fill="#f2c6a0"/>
+<rect x="${PK.tx}" y="${PK.ty}" width="${PK.tl}" height="${PK.th}" rx="14" fill="${P.gown}"/><ellipse id="poChest" cx="${PK.cx}" cy="136" rx="${PK.crx}" ry="10" fill="#ffffff" opacity=".35"/>
+${headLie(P)}
+<g id="poSh" style="transform:translateY(-9px)"><circle cx="${PK.sx}" cy="136" r="${PK.sr}" fill="${P.gown2}"/></g>
+${mk('poMkS',PK.sx,136,1)}</g>
+<rect x="222" y="${P.kid?138:134}" width="${P.kid?84:108}" height="${P.kid?14:18}" rx="9" fill="${P.gown}"/><rect x="${P.kid?298:322}" y="${P.kid?134:128}" width="12" height="${P.kid?18:22}" rx="5" fill="#f2c6a0"/>
 ${mk('poMkB',236,184,1)}<text x="236" y="219" text-anchor="middle" font-size="11" font-weight="700" fill="#17323a">Oturak düğmesi</text>
 </svg>
 <div class="ch" id="poAc"></div><div id="poAa" style="max-width:440px;margin:0 auto;width:100%"></div>
@@ -420,36 +495,43 @@ ${mk('poMkB',236,184,1)}<text x="236" y="219" text-anchor="middle" font-size="11
 <svg id="poCs" class="cv" viewBox="0 0 400 290" style="max-width:480px">
 <rect width="400" height="290" fill="#dcecf0"/><rect y="270" width="400" height="20" fill="#b4cfcc"/>
 <rect x="20" y="218" width="240" height="16" rx="7" fill="#e8eeee" stroke="#8aa5a8"/><rect x="30" y="234" width="220" height="8" rx="3" fill="#8aa5a8"/><path d="M50 242v28M230 242v28" stroke="#8aa5a8" stroke-width="5"/>
-<polyline id="poFL" fill="none" stroke="#4f8f95" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline id="poTo" fill="none" stroke="#7dbfc4" stroke-width="28" stroke-linecap="round"/>
-<polyline id="poNL" fill="none" stroke="#7dbfc4" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline id="poAr" fill="none" stroke="#5aa3a9" stroke-width="11" stroke-linecap="round"/><circle id="poHa" r="6" fill="#f2c6a0"/>
-<g id="poHd"><circle r="16" fill="#f2c6a0"/><path d="M0 -16A16 16 0 0 0 0 16Z" fill="#9aa0a8"/><circle cx="7" cy="-3" r="2" fill="#2a1d14"/><circle cx="16" cy="2" r="3" fill="#f2c6a0"/><rect x="7" y="5" width="9" height="3" rx="1.5" fill="#9aa0a8"/></g>
+<polyline id="poFL" fill="none" stroke="${P.gown2}" stroke-width="${P.kid?12:16}" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline id="poTo" fill="none" stroke="${P.gown}" stroke-width="${P.kid?22:28}" stroke-linecap="round"/>
+<polyline id="poNL" fill="none" stroke="${P.gown}" stroke-width="${P.kid?12:16}" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline id="poAr" fill="none" stroke="${P.gown2}" stroke-width="${P.kid?9:11}" stroke-linecap="round"/><circle id="poHa" r="6" fill="#f2c6a0"/>
+<g id="poHd">${headUp(P)}</g>
 <g class="mk" id="poMkJ" hidden><circle class="d" r="10"/><circle class="h" r="24"/></g>
 </svg>
 <div class="ch" id="poCc"></div><div id="poCa" style="max-width:440px;margin:0 auto;width:100%"></div></div>`}
-function startPost(){hideAll();$('#po').hidden=false;buildPost();pA()}
+function headLie(P){const sv=P.look==='sevim',kd=P.kid;
+const back=sv?'<path d="M-20 -2C-36 18-30 42-6 46L14 40C8 26 8 12 16 4Z" fill="#5b3524"/>':'';
+const top=sv?'<path d="M2 -17.5A17.5 17.5 0 0 0 2 17.5Q8 8 6 -2Q4 -10 2 -17.5Z" fill="#5b3524"/>':kd?'<path d="M0 -16A16 16 0 0 0 0 16Z" fill="#e25555"/><circle cx="-20" cy="0" r="6" fill="#f5d04b"/>':'<path d="M0 -16A16 16 0 0 0 0 16Z" fill="#8a8f98"/>';
+const ex=(!sv&&!kd)?'<rect x="3" y="-16" width="8" height="3" rx="1.5" fill="#8a8f98"/>':'';
+return `<g transform="translate(${kd?130:114} 136)">${back}<circle r="16" fill="#f2c6a0"/>${top}<circle cx="4" cy="-8" r="${kd?2.5:2}" fill="#2a1d14"/><circle cx="0" cy="-17" r="3" fill="#f2c6a0"/>${ex}</g>`}
+function headUp(P){const sv=P.look==='sevim',kd=P.kid;
+const back=sv?'<path d="M0 -16A16 16 0 0 0 -4 16L-6 48L-24 46L-22 -4Z" fill="#5b3524"/>':'';
+const top=sv?'<path d="M-17 8A17.5 17.5 0 0 1 15 -8Q6 -11 -1 -6Q-8 -1 -11 8Z" fill="#5b3524"/>':kd?'<path d="M-16 -2A16 16 0 0 1 16 -2Z" fill="#e25555"/><rect x="-17" y="-5" width="34" height="5" rx="2.5" fill="#b93b3b"/><circle cy="-20" r="5" fill="#f5d04b"/>':'<path d="M0 -16A16 16 0 0 0 0 16Z" fill="#8a8f98"/>';
+const ex=(!sv&&!kd)?'<rect x="7" y="5" width="9" height="3" rx="1.5" fill="#8a8f98"/>':'';
+return `${back}<circle r="16" fill="#f2c6a0"/>${top}<circle cx="7" cy="-3" r="${kd?2.5:2}" fill="#2a1d14"/><circle cx="16" cy="2" r="3" fill="#f2c6a0"/>${ex}`}
+function startPost(){hideAll();DIM=P.kid?{t:50,th:44,sh:44,arm:36,hd:20}:{t:70,th:62,sh:62,arm:50,hd:22};FG=mkFG(DIM);$('#po').hidden=false;buildPost();pA()}
 
 async function pA(){const me=++RUN,G=GP(me);showP(0);const ch=$('#poAc'),ac=$('#poAa'),hw=$('#poAhold'),hb=$('#poAb'),hint=$('#poAh'),chest=$('#poChest'),setC=p=>chest.style.transform=`scale(${1+.45*p})`;
-const L=(who,t)=>G(line(ch,who,t));
-hint.textContent="Ata Bey'e sesleniyorsun. Kırmızı yanan yere dokun.";
-line(ch,'me','Ata Bey, oturur musunuz?');await G(tapMk($('#poMkB')));
+const L=(who,t)=>G(line(ch,who,t)),c=P.call,a0=P.pa[0];
+hint.textContent='Hastaya sesleniyorsun. Kırmızı yanan yere dokun.';
+line(ch,'me',Y(`${c}, oturur musunuz?`,`${c}, oturur musun?`));await G(tapMk($('#poMkB')));
 $('#poBk').style.transform='rotate(72deg)';await G(sleep(1200));
-await L('he','Oh, böyle daha rahat. Torunum sınavı geçmiş mi acaba?');hint.textContent="Ata Bey'e kısaca cevap ver.";
-let r=await G(choose(ac,'Geçmiş Ata Bey, hem de iyi bir notla.','Bilmiyorum Ata Bey, şu an bakamam.','Hastayı geçiştirme. Kısa da olsa ilgiyle cevap ver.'));
+await L('he',a0.q);hint.textContent='Hastaya kısaca cevap ver.';
+let r=await G(choose(ac,a0.g,a0.b,a0.w));
 await L('me',r);await G(sleep(500));
-line(ch,'me','Omuzlarınızı gevşetir misiniz Ata Bey?');hint.textContent='Omuzdaki kırmızı noktaya dokun.';
+line(ch,'me',Y(`Omuzlarınızı gevşetir misiniz ${c}?`,`Omuzlarını gevşetir misin ${c}?`));hint.textContent='Omuzdaki kırmızı noktaya dokun.';
 await G(tapMk($('#poMkS')));$('#poSh').style.transform='translateY(0)';await G(sleep(800));
-await L('he','Ohh, omuzlarım düştü. Kedimi beslemişler mi? Aç kalmasın hayvancağız.');hint.textContent="Ata Bey'e kısaca cevap ver.";
-r=await G(choose(ac,'Evet Ata Bey, beslemişler. Hiç merak etmeyin.','Kedinin şu an önemi yok Ata Bey.','Hastanın endişesini küçümseme. Kısa bir cevap onu rahatlatır.'));
-await L('me',r);await G(sleep(500));
-line(ch,'me','Şimdi burnunuzdan yavaşça ve derin bir nefes alın.');hint.textContent='Düğmeye basılı tutarak nefes aldır.';
+line(ch,'me',Y('Şimdi burnunuzdan yavaşça ve derin bir nefes alın.','Şimdi burnundan yavaşça ve derin bir nefes al.'));hint.textContent='Düğmeye basılı tutarak nefes aldır.';
 await G(hold(hw,hb,'Nefes al',3000,0,1,setC));
-line(ch,'me','Aldığınız nefesi iki üç saniye tutun.');hint.textContent='Düğmeye basılı tutarak nefesi tutturun.';
+line(ch,'me',Y('Aldığınız nefesi iki üç saniye tutun.','Aldığın nefesi iki üç saniye tut.'));hint.textContent='Düğmeye basılı tutarak nefesi tutturun.';
 await G(hold(hw,hb,'Nefesi tut',2500,1,1,setC));
-line(ch,'me','Şimdi ağzınızdan yavaşça verin.');hint.textContent='Düğmeye basılı tutarak nefesi yavaşça verdir.';
+line(ch,'me',Y('Şimdi ağzınızdan yavaşça verin.','Şimdi ağzından yavaşça ver.'));hint.textContent='Düğmeye basılı tutarak nefesi yavaşça verdir.';
 await G(hold(hw,hb,'Nefes ver',4000,1,0,setC));
-await L('he','Nefes alınca içim açıldı evladım.');hint.textContent='Solunum egzersizi tamamlandı.';
+await L('he',P.ln.relief);hint.textContent='Solunum egzersizi tamamlandı.';
 ac.innerHTML='<p style="margin-top:12px"><button type="button" onclick="pB()">Devam: Monitör takibi</button></p>'}
 </script>
 <script>
@@ -489,57 +571,59 @@ else st.textContent='Alarm bu parametrede değil. Hangi değer alt sınırın al
 else st.textContent='Henüz alt sınırın altına düşen bir değer yok. Gereksiz butona basma, izlemeye devam et.'});
 requestAnimationFrame(loop)}
 
-const FG={lie:{hx:130,hy:208,a:-90,t:90,s:90,t2:90,s2:90,ar:90},sit:{hx:225,hy:208,a:0,t:90,s:0,t2:90,s2:0,ar:5},lean:{hx:238,hy:187,a:28,t:70,s:5,t2:70,s2:5,ar:40},stand:{hx:255,hy:146,a:0,t:0,s:0,t2:0,s2:0,ar:4},st1:{hx:285,hy:146,a:2,t:30,s:10,t2:-10,s2:-16,ar:-14},st2:{hx:318,hy:146,a:2,t:-8,s:-14,t2:32,s2:12,ar:14}};
+let DIM={t:70,th:62,sh:62,arm:50,hd:22},FG;
+function mkFG(D){const R=Math.PI/180,st=270-(D.th+D.sh),ln=270-(D.th*Math.cos(70*R)+D.sh*Math.cos(5*R));
+return {lie:{hx:130,hy:208,a:-90,t:90,s:90,t2:90,s2:90,ar:90},sit:{hx:225,hy:208,a:0,t:90,s:0,t2:90,s2:0,ar:5},lean:{hx:238,hy:ln,a:28,t:70,s:5,t2:70,s2:5,ar:40},stand:{hx:255,hy:st,a:0,t:0,s:0,t2:0,s2:0,ar:4},st1:{hx:285,hy:st,a:2,t:30,s:10,t2:-10,s2:-16,ar:-14},st2:{hx:318,hy:st,a:2,t:-8,s:-14,t2:32,s2:12,ar:14}}}
 let cp=null,jx=null,J={};
 function placeJ(){if(!jx||!J[jx])return;const q=J[jx];$('#poMkJ').setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`)}
 function rend(p){const R=Math.PI/180,sn=a=>Math.sin(a*R),cs=a=>Math.cos(a*R);
-const Hp=[p.hx,p.hy],S=[Hp[0]+70*sn(p.a),Hp[1]-70*cs(p.a)];
-const K=[Hp[0]+62*sn(p.t),Hp[1]+62*cs(p.t)],A=[K[0]+62*sn(p.s),K[1]+62*cs(p.s)];
-const K2=[Hp[0]+62*sn(p.t2),Hp[1]+62*cs(p.t2)],A2=[K2[0]+62*sn(p.s2),K2[1]+62*cs(p.s2)];
-const Hn=[S[0]+50*sn(p.ar),S[1]+50*cs(p.ar)];
+const D=DIM,Hp=[p.hx,p.hy],S=[Hp[0]+D.t*sn(p.a),Hp[1]-D.t*cs(p.a)];
+const K=[Hp[0]+D.th*sn(p.t),Hp[1]+D.th*cs(p.t)],A=[K[0]+D.sh*sn(p.s),K[1]+D.sh*cs(p.s)];
+const K2=[Hp[0]+D.th*sn(p.t2),Hp[1]+D.th*cs(p.t2)],A2=[K2[0]+D.sh*sn(p.s2),K2[1]+D.sh*cs(p.s2)];
+const Hn=[S[0]+D.arm*sn(p.ar),S[1]+D.arm*cs(p.ar)];
 const pl=(id,pts)=>$('#'+id).setAttribute('points',pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '));
 pl('poFL',[Hp,K2,A2,[A2[0]+14,A2[1]]]);pl('poNL',[Hp,K,A,[A[0]+14,A[1]]]);pl('poTo',[Hp,S]);pl('poAr',[S,Hn]);
 const hc=$('#poHa');hc.setAttribute('cx',Hn[0]);hc.setAttribute('cy',Hn[1]);
-const hd=[S[0]+22*sn(p.a),S[1]-22*cs(p.a)];$('#poHd').setAttribute('transform',`translate(${hd[0].toFixed(1)} ${hd[1].toFixed(1)}) rotate(${p.a})`);
+const hd=[S[0]+D.hd*sn(p.a),S[1]-D.hd*cs(p.a)];$('#poHd').setAttribute('transform',`translate(${hd[0].toFixed(1)} ${hd[1].toFixed(1)}) rotate(${p.a})`);
 J={hip:Hp,knee:K,knee2:K2,ankle:A};cp=p;placeJ()}
 function tw(to,ms){const from={...cp};return new Promise(res=>{const t0=performance.now();(function f(n){const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,o={};for(const key in from)o[key]=from[key]+(to[key]-from[key])*e;rend(o);if(k<1)requestAnimationFrame(f);else res()})(t0)})}
 function jm(name){jx=name;placeJ();return tapMk($('#poMkJ')).then(()=>{jx=null})}
 
 async function pC(){const me=++RUN,G=GP(me);showP(2);const ch=$('#poCc'),ac=$('#poCa'),hint=$('#poCh');ch.innerHTML='';ac.innerHTML='';jx=null;$('#poMkJ').setAttribute('hidden','');rend({...FG.lie});
-const L=(who,t)=>G(line(ch,who,t));
-hint.textContent="Ata Bey yatıyor. Onu adım adım ayağa kaldır. Kırmızı eklem noktalarına dokun.";
-line(ch,'me','Ata Bey, yavaşça bacaklarınızı yataktan sarkıtalım.');hint.textContent='Dizdeki kırmızı noktaya dokun.';
+const L=(who,t)=>G(line(ch,who,t)),c=P.call;
+hint.textContent="Hasta yatıyor. Onu adım adım ayağa kaldır. Kırmızı eklem noktalarına dokun.";
+line(ch,'me',Y(`${c}, yavaşça bacaklarınızı yataktan sarkıtalım.`,`${c}, yavaşça bacaklarını yataktan sarkıtalım.`));hint.textContent='Dizdeki kırmızı noktaya dokun.';
 await G(jm('knee'));await G(tw(FG.sit,1400));
-await L('he','Başım biraz döndü evladım.');hint.textContent="Ata Bey'e cevap ver.";
-let r=await G(choose(ac,'Bir iki dakika bekleyelim Ata Bey, acele etmeyin.','Hadi, vakit kaybetmeyelim Ata Bey.','Ayağa kalkmadan önce bir süre oturup baş dönmesini kontrol etmek gerekir.'));
-await L('me',r);await G(sleep(700));await L('he','Geçti, iyiyim şimdi.');await G(sleep(500));
-line(ch,'me','Gövdenizi öne eğin, kalçanızı biraz ileri kaydıralım.');hint.textContent='Kalçadaki kırmızı noktaya dokun.';
+await L('he',P.ln.dizzy);hint.textContent='Hastaya cevap ver.';
+let r=await G(choose(ac,Y(`Bir iki dakika bekleyelim ${c}, acele etmeyin.`,`Bir iki dakika bekleyelim ${c}, acele etme.`),`Hadi, vakit kaybetmeyelim ${c}.`,'Ayağa kalkmadan önce bir süre oturup baş dönmesini kontrol etmek gerekir.'));
+await L('me',r);await G(sleep(700));await L('he',P.ln.ok);await G(sleep(500));
+line(ch,'me',Y('Gövdenizi öne eğin, kalçanızı biraz ileri kaydıralım.','Gövdeni öne eğ, kalçanı biraz ileri kaydıralım.'));hint.textContent='Kalçadaki kırmızı noktaya dokun.';
 await G(jm('hip'));await G(tw(FG.lean,1000));
-line(ch,'me','Dizlerinizi doğrultup yavaşça ayağa kalkalım.');hint.textContent='Dizdeki kırmızı noktaya dokun.';
+line(ch,'me',Y('Dizlerinizi doğrultup yavaşça ayağa kalkalım.','Dizlerini doğrultup yavaşça ayağa kalkalım.'));hint.textContent='Dizdeki kırmızı noktaya dokun.';
 await G(jm('knee'));await G(tw(FG.stand,1500));
-line(ch,'me','Ayak bileklerinize ağırlık verin, dengenizi bulun.');hint.textContent='Ayak bileğindeki kırmızı noktaya dokun.';
+line(ch,'me',Y('Ayak bileklerinize ağırlık verin, dengenizi bulun.','Ayak bileklerine ağırlık ver, dengeni bul.'));hint.textContent='Ayak bileğindeki kırmızı noktaya dokun.';
 await G(jm('ankle'));await G(tw({...FG.stand,a:5},500));await G(tw(FG.stand,600));
-line(ch,'me','İlk adımı atalım Ata Bey, önce bir dizinizi kaldırın.');hint.textContent='Ön dizdeki kırmızı noktaya dokun.';
+line(ch,'me',Y(`İlk adımı atalım ${c}, önce bir dizinizi kaldırın.`,`İlk adımı atalım ${c}, önce bir dizini kaldır.`));hint.textContent='Ön dizdeki kırmızı noktaya dokun.';
 await G(jm('knee'));await G(tw(FG.st1,1100));
-line(ch,'me','Aferin. Şimdi diğer ayağınızla da adım atın.');hint.textContent='Diğer dizdeki kırmızı noktaya dokun.';
+line(ch,'me',Y('Aferin. Şimdi diğer ayağınızla da adım atın.','Aferin. Şimdi diğer ayağınla da adım at.'));hint.textContent='Diğer dizdeki kırmızı noktaya dokun.';
 await G(jm('knee2'));await G(tw(FG.st2,1100));
-await G(sleep(400));await L('he','Allah razı olsun sizden evladım. Çok sağ olun.');hint.textContent='Mobilizasyon tamamlandı.';
-ac.innerHTML='<div style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#e3f5e9;font-size:.95rem"><b>Ata Bey ilk adımlarını attı.</b> Üç dönemin görevlerini tamamladın. Şimdi hastayı taburcu edebilirsin.</div><p style="margin-top:12px"><button type="button" onclick="discharge()">Hastayı taburcu et</button></p>'}
+await G(sleep(400));await L('he',P.ln.thanks);hint.textContent='Mobilizasyon tamamlandı.';
+ac.innerHTML=`<div style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#e3f5e9;font-size:.95rem"><b>${c} ilk adımlarını attı.</b> Üç dönemin görevlerini tamamladın. Şimdi hastayı taburcu edebilirsin.</div><p style="margin-top:12px"><button type="button" onclick="discharge()">Hastayı taburcu et</button></p>`}
 </script>
 <script>
-function hideAll(){tok++;sgen++;RUN++;try{speechSynthesis.cancel()}catch(e){}['#intro','#phase','#scw','#nb','#emo','#res','#io','#po','#bw'].forEach(x=>$(x).hidden=true)}
-const PI={
-pre:{k:'Ameliyat öncesi',p:"Ata Bey ameliyathaneye geldi. Onu karşıla, bilgilerini kaydet ve kaygısını azalt.",t:['Hasta bilgi formunu doldur','Emosyonel hazırlığı yap']},
-intra:{k:'Ameliyat sırasında',p:"Ata Bey ameliyata alındı. Ameliyat ekibiyle birlikte güvenli bir ortam hazırla.",t:['Cerrahi el yıkama','Steril önlük bağlama','Malzeme sayımı']},
-post:{k:'Ameliyat sonrası',p:"Ameliyat tamamlandı. Ata Bey'in iyileşmesini destekle ve taburcuya hazırla.",t:['Solunum egzersizi yaptır','Hasta monitörünü takip et','Erken mobilizasyonu sağla']}};
-function phaseIntro(ph,cb){hideAll();const d=PI[ph],order=['pre','intra','post'],idx=order.indexOf(ph);
+function hideAll(){tok++;sgen++;RUN++;try{speechSynthesis.cancel()}catch(e){}['#intro','#pick','#phase','#scw','#nb','#emo','#res','#io','#po','#bw'].forEach(x=>$(x).hidden=true)}
+function PIf(ph){const c=P.call;return {
+pre:{k:'Ameliyat öncesi',p:`${c} ameliyathaneye geldi. Onu karşıla, bilgilerini kaydet ve kaygısını azalt.`,t:['Hasta bilgi formunu doldur','Emosyonel hazırlığı yap']},
+intra:{k:'Ameliyat sırasında',p:`${c} ameliyata alındı. Ameliyat ekibiyle birlikte güvenli bir ortam hazırla.`,t:['Cerrahi el yıkama','Steril önlük bağlama','Malzeme sayımı']},
+post:{k:'Ameliyat sonrası',p:`Ameliyat tamamlandı. ${c} iyileşiyor. Onu destekle ve taburcuya hazırla.`,t:['Solunum egzersizi yaptır','Hasta monitörünü takip et','Erken mobilizasyonu sağla']}}[ph]}
+function phaseIntro(ph,cb){hideAll();const d=PIf(ph),order=['pre','intra','post'],idx=order.indexOf(ph);
 $('#phn').textContent=PHN[ph];$('#prog').textContent='';
 $('#phase').innerHTML=`<div class="chips">${order.map((k,n)=>`<span class="chip ${n<idx?'dn':n===idx?'on':''}">${n<idx?'✓ ':''}${PHN[k]}</span>`).join('')}<span class="chip">Taburcu</span></div><div class="k" style="margin-top:14px">${d.k}</div><h2>${PHN[ph]}</h2><p style="margin:.2em 0">${d.p}</p><div class="k" style="margin-top:12px">Görevlerin</div><ol>${d.t.map(x=>`<li>${x}</li>`).join('')}</ol><p style="margin-top:14px"><button id="phb" type="button">Görevlere başla</button></p>`;
 $('#phase').hidden=false;$('#phb').onclick=()=>{$('#phase').hidden=true;cb()};window.scrollTo(0,0)}
-function discharge(){hideAll();$('#phn').textContent='Taburcu';$('#prog').textContent='Tüm görevler tamamlandı';
-$('#phase').innerHTML=`<div class="chips"><span class="chip dn">✓ Preoperatif</span><span class="chip dn">✓ İntraoperatif</span><span class="chip dn">✓ Postoperatif</span><span class="chip on">Taburcu</span></div><div class="k" style="margin-top:14px">Görev tamamlandı</div><h2>Ata Bey taburcu oldu</h2><p>Ata Bey'i karşıladın, ameliyata hazırladın, ameliyat sürecini yönettin ve ameliyat sonrası bakımla ayağa kaldırdın. Sağlıkla evine gidiyor.</p><p style="margin-top:14px"><button class="alt" type="button" onclick="location.reload()">Baştan oyna</button></p>`;
+function discharge(){hideAll();const c=P.call;$('#phn').textContent='Taburcu';$('#prog').textContent='Tüm görevler tamamlandı';
+$('#phase').innerHTML=`<div class="chips"><span class="chip dn">✓ Preoperatif</span><span class="chip dn">✓ İntraoperatif</span><span class="chip dn">✓ Postoperatif</span><span class="chip on">Taburcu</span></div><div class="k" style="margin-top:14px">Görev tamamlandı</div><h2>${c} taburcu oldu</h2><p>Hastayı karşıladın, ameliyata hazırladın, ameliyat sürecini yönettin ve ameliyat sonrası bakımla ayağa kaldırdın. ${c} sağlıkla evine gidiyor.</p><p style="margin-top:14px"><button class="alt" type="button" onclick="location.reload()">Başka hastayla oyna</button></p>`;
 $('#phase').hidden=false;window.scrollTo(0,0);
-speakP('Geçmiş olsun Ata Bey, sağlıkla çıkın.','me',true).then(()=>speakP('Çok sağ olun evladım. Eve gidip kedime kavuşacağım, torunumu da göreceğim.','he'))}
+speakP(Y(`Geçmiş olsun ${c}, sağlıkla çıkın.`,`Geçmiş olsun ${c}, güle güle.`),'me',true).then(()=>speakP(P.ln.bye,'he'))}
 </script>
 
 </body></html>
