@@ -30,6 +30,8 @@ header h1{font-size:1rem;margin:0;font-weight:800;flex:1;min-width:0}
 .bt small{display:block;font-size:.75rem;color:var(--mut);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .bar{height:16px;background:#dbe6e5;border-radius:99px;overflow:hidden}
 #bfill{display:block;height:100%;width:55%;border-radius:99px;transition:width .6s,background .6s}
+.cl{animation:clb 1s steps(1) infinite}@keyframes clb{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.cl{animation:none}}
 #bpct{font-weight:800;width:3ch;text-align:right;font-variant-numeric:tabular-nums}
 #scw{background:var(--card);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
 #sc{display:block;width:100%;height:auto}
@@ -111,6 +113,7 @@ button:disabled{opacity:.5;cursor:default}
 <svg id="sc" viewBox="0 0 400 230" role="img" aria-label="Sedyede yatan hasta">
 <rect width="400" height="230" fill="#cfe5e3"/><rect y="176" width="400" height="54" fill="#b4cfcc"/>
 <rect x="296" y="26" width="86" height="58" rx="6" fill="#16323a"/>
+<rect x="148" y="30" width="92" height="38" rx="6" fill="#16323a"/><text x="194" y="59" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="27" font-weight="700" letter-spacing="1" fill="#ff6b57" aria-label="Saat 01.21">01<tspan class="cl">:</tspan>21</text>
 <polyline class="ecg" points="304,56 322,56 328,42 334,70 340,56 372,56" fill="none" stroke="#5ee08a" stroke-width="2.4"/>
 <path d="M60 0v18M60 18l-22 14h44z" stroke="#9db8b8" stroke-width="3" fill="#e9f3f2"/>
 <g id="pt"></g>
@@ -241,7 +244,7 @@ ${headFront(P,true)}`}
 function showPick(){hideAll();$('#phn').textContent='Hasta seçimi';$('#prog').textContent='';
 $('#pcs').innerHTML=Object.values(PR).map(p=>`<button class="pc" type="button" data-id="${p.id}">${avatar(p)}<span><b>${p.name}</b><small>${p.age} yaş · ${p.tag}</small></span></button>`).join('');
 document.querySelectorAll('.pc').forEach(b=>b.onclick=()=>choosePatient(b.dataset.id));$('#pick').hidden=false;window.scrollTo(0,0)}
-function choosePatient(id){P=PR[id];F=P.F;S=P.S;R=P.R;i=0;fi=-1;r=0;v=55;phaseIntro('pre',startPre)}
+function choosePatient(id){P=PR[id];P.vt=VTP[id];F=P.F;S=P.S;R=P.R;i=0;fi=-1;r=0;v=55;phaseIntro('pre',startPre)}
 let tok=0,cur=null,speakOn=true,i=0,fi=-1,v=55,r=0;
 const PHN={pre:'Preoperatif dönem',intra:'İntraoperatif dönem',post:'Postoperatif dönem'};
 function stat(ph,k,n,name){$('#phn').textContent=PHN[ph];$('#prog').textContent=`Aşama ${k}/${n} · ${name}`}
@@ -373,6 +376,7 @@ x.beginPath();x.ellipse(0,-L,34,44,0,0,7);x.fill();x.stroke();
 x.beginPath();x.ellipse(-34,-L+16,10,24,.5,0,7);x.fill();x.stroke();
 [-18,-6,6,18].forEach(k=>{x.beginPath();x.moveTo(k,-L-14);x.lineTo(k,-L-40);x.stroke()});x.restore();
 if(st!=='drag'){x.save();shape(x);x.clip();x.globalAlpha=st==='rinse'?Math.max(0,1-(t-rs)/1600):1;x.drawImage(fc,0,0,W,H);x.restore()}
+if(st==='foam'&&got>=cells.length*.75){const k=.5+.5*Math.sin(t/180);x.fillStyle='rgba(31,122,128,'+(.35+.4*k)+')';cells.forEach(c=>{if(!c.d){x.beginPath();x.arc(c.x,c.y,3+2*k,0,7);x.fill()}})}
 x.fillStyle='#3f8f94';x.beginPath();x.roundRect(EX-48,EY,96,H-EY+10,[18,18,0,0]);x.fill();
 if(st!=='rinse'){x.save();x.setLineDash([9,7]);x.lineDashOffset=-t/40;x.strokeStyle='#1f7a80';x.lineWidth=2.5;guide(x);x.restore();x.fillStyle='#16595e';x.font='700 14px Nunito,sans-serif';x.textAlign='center';x.fillText(st==='drag'?'Elini buraya getir':'Dirseğe kadar köpürt',EX,EY-L-58)}
 else{x.strokeStyle='rgba(80,160,230,.6)';x.lineWidth=3;for(let k=0;k<30;k++){const sx=EX-40+(k*37)%80,sy=((t-rs)*.5+k*53)%H;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx,sy+24);x.stroke()}}}
@@ -380,8 +384,8 @@ function loop(t){if(!live)return;draw(t);if(st==='rinse'&&t-rs>2400){live=false;
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
 const hand=()=>[EX+L*Math.sin(ang),EY-L*Math.cos(ang)];
 function brush(p,q){for(let k=0;k<7;k++){const a=p+(Math.random()-.5)*28,b=q+(Math.random()-.5)*28,r=5+Math.random()*7;fx.beginPath();fx.arc(a,b,r,0,7);fx.fillStyle='rgba(255,255,255,.96)';fx.fill();fx.strokeStyle='rgba(150,195,225,.8)';fx.lineWidth=1;fx.stroke()}
-cells.forEach(c=>{if(!c.d&&Math.hypot(c.x-p,c.y-q)<22){c.d=1;got++}});P.style.width=Math.round(got/cells.length*100)+'%';
-if(got/cells.length>=.93&&st==='foam'){st='rinse';drag=false;rs=performance.now();T.textContent='Durulanıyor… parmak uçlarından dirseğe doğru.'}}
+cells.forEach(c=>{if(!c.d&&Math.hypot(c.x-p,c.y-q)<13){c.d=1;got++}});P.style.width=Math.round(got/cells.length*100)+'%';
+if(got===cells.length&&st==='foam'){st='rinse';drag=false;rs=performance.now();T.textContent='Durulanıyor… parmak uçlarından dirseğe doğru.'}}
 cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const[p,q]=pt(e);if(st==='drag'){const[hx,hy]=hand();if(Math.hypot(p-hx,q-hy)<80)drag=true}else if(st==='foam'){drag=true;brush(p,q)}};
 cv.onpointermove=e=>{if(!drag)return;const[p,q]=pt(e);if(st==='drag'){ang=Math.max(-.3,Math.min(1.4,Math.atan2(p-EX,EY-q)));if(Math.abs(ang)<.09){ang=0;st='foam';T.textContent='Şimdi parmağınla sürükle: eli ve kolu dirseğe kadar köpürt.'}}else if(st==='foam')brush(p,q)};
 cv.onpointerup=cv.onpointercancel=()=>{drag=false};
@@ -452,12 +456,12 @@ $('#rs3').innerHTML=`<div id="fb" style="margin-top:12px"><b>${ok}/3 doğru.</b>
 #poB .pb,#poB .hint{max-width:520px}
 </style>
 <script>
-const PT=['Solunum egzersizi','Monitör takibi','Erken mobilizasyon'];
+const PT=['Monitör takibi','Solunum egzersizi','Erken mobilizasyon'],POS=[1,0,2];
 let RUN=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const GP=me=>p=>Promise.resolve(p).then(v=>me===RUN?v:new Promise(()=>{}));
 function line(ch,who,t){const p=document.createElement('p');p.className='ln '+who;const b=document.createElement('b');b.textContent=(who==='me'?'Sen':P.call)+': ';p.append(b,t);ch.append(p);while(ch.children.length>4)ch.firstChild.remove();return speakP(t,who)}
-function showP(n){document.querySelectorAll('#po .gm').forEach((g,k)=>g.classList.toggle('on',k===n));stat('post',n+1,3,PT[n]);window.scrollTo(0,0)}
+function showP(n){document.querySelectorAll('#po .gm').forEach((g,k)=>g.classList.toggle('on',k===n));stat('post',POS[n]+1,3,PT[POS[n]]);window.scrollTo(0,0)}
 function choose(box,good,bad,warn){return new Promise(res=>{const o=[{t:good,ok:1},{t:bad,ok:0}];if(Math.random()<.5)o.reverse();
 box.innerHTML='<div class="k" style="margin-top:8px">Ne cevap verirsin?</div>'+o.map(x=>`<button class="opt" type="button" data-ok="${x.ok}"></button>`).join('')+'<p class="hint wm" style="margin-top:8px;color:var(--bad)"></p>';
 box.querySelectorAll('.opt').forEach((b,k)=>{b.textContent=o[k].t;b.onclick=()=>{if(b.dataset.ok==='1'){box.innerHTML='';res(o[k].t)}else{b.disabled=true;b.classList.add('badc');box.querySelector('.wm').textContent=warn}}})})}
@@ -513,7 +517,7 @@ const back=sv?'<path d="M0 -16A16 16 0 0 0 -4 16L-6 48L-24 46L-22 -4Z" fill="#5b
 const top=sv?'<path d="M-17 8A17.5 17.5 0 0 1 15 -8Q6 -11 -1 -6Q-8 -1 -11 8Z" fill="#5b3524"/>':kd?'<path d="M-16 -2A16 16 0 0 1 16 -2Z" fill="#e25555"/><rect x="-17" y="-5" width="34" height="5" rx="2.5" fill="#b93b3b"/><circle cy="-20" r="5" fill="#f5d04b"/>':'<path d="M0 -16A16 16 0 0 0 0 16Z" fill="#8a8f98"/>';
 const ex=(!sv&&!kd)?'<rect x="7" y="5" width="9" height="3" rx="1.5" fill="#8a8f98"/>':'';
 return `${back}<circle r="16" fill="#f2c6a0"/>${top}<circle cx="7" cy="-3" r="${kd?2.5:2}" fill="#2a1d14"/><circle cx="16" cy="2" r="3" fill="#f2c6a0"/>${ex}`}
-function startPost(){hideAll();DIM=P.kid?{t:50,th:44,sh:44,arm:36,hd:20}:{t:70,th:62,sh:62,arm:50,hd:22};FG=mkFG(DIM);$('#po').hidden=false;buildPost();pA()}
+function startPost(){hideAll();DIM=P.kid?{t:50,th:44,sh:44,arm:36,hd:20}:{t:70,th:62,sh:62,arm:50,hd:22};FG=mkFG(DIM);VT=P.vt;$('#po').hidden=false;buildPost();pB()}
 
 async function pA(){const me=++RUN,G=GP(me);showP(0);const ch=$('#poAc'),ac=$('#poAa'),hw=$('#poAhold'),hb=$('#poAb'),hint=$('#poAh'),chest=$('#poChest'),setC=p=>chest.style.transform=`scale(${1+.45*p})`;
 const L=(who,t)=>G(line(ch,who,t)),c=P.call,a0=P.pa[0];
@@ -532,13 +536,13 @@ await G(hold(hw,hb,'Nefesi tut',2500,1,1,setC));
 line(ch,'me',Y('Şimdi ağzınızdan yavaşça verin.','Şimdi ağzından yavaşça ver.'));hint.textContent='Düğmeye basılı tutarak nefesi yavaşça verdir.';
 await G(hold(hw,hb,'Nefes ver',4000,1,0,setC));
 await L('he',P.ln.relief);hint.textContent='Solunum egzersizi tamamlandı.';
-ac.innerHTML='<p style="margin-top:12px"><button type="button" onclick="pB()">Devam: Monitör takibi</button></p>'}
+ac.innerHTML='<p style="margin-top:12px"><button type="button" onclick="pC()">Devam: Erken mobilizasyon</button></p>'}
 </script>
 <script>
-const VT=[
-{n:'Kalp hızı',u:'/dk',base:78,low:42,lim:50,col:'#34d27b',act:'Nabzı ve bilinç düzeyini kontrol et, hekimi bilgilendir.'},
-{n:'SpO₂',u:'%',base:97,low:86,lim:92,col:'#38bdf8',act:'Derin nefes aldır, oksijen desteğini kontrol et, hekimi bilgilendir.'},
-{n:'Sistolik tansiyon',u:'mmHg',base:122,low:76,lim:90,col:'#facc15',act:'Kanama ve pansuman kontrolü yap, hekimi bilgilendir.'}];
+const ACT=['Nabzı ve bilinç düzeyini kontrol et, hekimi bilgilendir.','Derin nefes aldır, oksijen desteğini kontrol et, hekimi bilgilendir.','Kanama ve pansuman kontrolü yap, hekimi bilgilendir.'];
+const MK=(a,b,c)=>[{n:'Kalp hızı',u:'/dk',base:a[0],low:a[1],lim:a[2],col:'#34d27b',act:ACT[0]},{n:'SpO₂',u:'%',base:b[0],low:b[1],lim:b[2],col:'#38bdf8',act:ACT[1]},{n:'Sistolik tansiyon',u:'mmHg',base:c[0],low:c[1],lim:c[2],col:'#facc15',act:ACT[2]}];
+const VTP={ata:MK([72,42,50],[97,88,94],[128,78,90]),sevim:MK([80,44,50],[98,88,94],[116,74,90]),emre:MK([92,48,60],[98,86,92],[104,68,85])};
+let VT=VTP.ata;
 let audioCtx=null;
 function beep(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=880;g.gain.value=.05;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.12)}catch(e){}}
 
@@ -563,7 +567,7 @@ ph+=dt/1000*Math.max(.6,disp[0]/60);
 cvs.forEach((cv,k)=>{const c=cv.getContext('2d');c.clearRect(0,0,W,H);c.strokeStyle=VT[k].col;c.lineWidth=2.2;c.lineJoin='round';c.beginPath();for(let x=0;x<=W;x+=3){const f=((x/W)*2+ph)%1,y=H-5-WF[k](f)*(H-14);x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()});
 if(!failed&&!finished)requestAnimationFrame(loop)}
 function fail(){failed=true;const v=VT[ev.i];st.textContent='';br.innerHTML=`${box('#fbe8e6')}<b>Süre doldu.</b> ${v.n} alt sınırın altında kaldı. Gerçekte bu durumda: ${v.act}</div><p style="margin-top:12px"><button type="button" onclick="pB()">Tekrar oyna</button></p>`}
-function finishB(){finished=true;st.textContent='';tb.style.width='0';br.innerHTML=`${box('#e3f5e9')}<b>Tebrikler!</b> ${NEV} alarmın hepsine zamanında müdahale ettin.</div><p style="margin-top:12px"><button type="button" onclick="pC()">Devam: Erken mobilizasyon</button></p>`}
+function finishB(){finished=true;st.textContent='';tb.style.width='0';br.innerHTML=`${box('#e3f5e9')}<b>Tebrikler!</b> ${NEV} alarmın hepsine zamanında müdahale ettin.</div><p style="margin-top:12px"><button type="button" onclick="pA()">Devam: Solunum egzersizi</button></p>`}
 document.querySelectorAll('#poB .vb').forEach(b=>b.onclick=()=>{if(failed||finished||!ev||ev.ph==='rec')return;const i=+b.dataset.i;
 if(ev.ph==='alarm'){if(i===ev.i){ev.ph='rec';tg[i]=VT[i].base;rt[i]=(VT[i].base-VT[i].low)/1200;rows[i].classList.remove('al');tb.style.width='0';done++;st.textContent=`✓ Doğru müdahale. ${VT[i].n}: ${VT[i].act}`;
 setTimeout(()=>{if(me!==RUN||failed)return;if(done>=NEV)finishB();else{nextEv();st.textContent='Değerler toparlandı. İzlemeye devam et…'}},3400)}
@@ -615,7 +619,7 @@ function hideAll(){tok++;sgen++;RUN++;try{speechSynthesis.cancel()}catch(e){}['#
 function PIf(ph){const c=P.call;return {
 pre:{k:'Ameliyat öncesi',p:`${c} ameliyathaneye geldi. Onu karşıla, bilgilerini kaydet ve kaygısını azalt.`,t:['Hasta bilgi formunu doldur','Emosyonel hazırlığı yap']},
 intra:{k:'Ameliyat sırasında',p:`${c} ameliyata alındı. Ameliyat ekibiyle birlikte güvenli bir ortam hazırla.`,t:['Cerrahi el yıkama','Steril önlük bağlama','Malzeme sayımı']},
-post:{k:'Ameliyat sonrası',p:`Ameliyat tamamlandı. ${c} iyileşiyor. Onu destekle ve taburcuya hazırla.`,t:['Solunum egzersizi yaptır','Hasta monitörünü takip et','Erken mobilizasyonu sağla']}}[ph]}
+post:{k:'Ameliyat sonrası',p:`Ameliyat tamamlandı. ${c} iyileşiyor. Onu destekle ve taburcuya hazırla.`,t:['Hasta monitörünü takip et','Solunum egzersizi yaptır','Erken mobilizasyonu sağla']}}[ph]}
 function phaseIntro(ph,cb){hideAll();const d=PIf(ph),order=['pre','intra','post'],idx=order.indexOf(ph);
 $('#phn').textContent=PHN[ph];$('#prog').textContent='';
 $('#phase').innerHTML=`<div class="chips">${order.map((k,n)=>`<span class="chip ${n<idx?'dn':n===idx?'on':''}">${n<idx?'✓ ':''}${PHN[k]}</span>`).join('')}<span class="chip">Taburcu</span></div><div class="k" style="margin-top:14px">${d.k}</div><h2>${PHN[ph]}</h2><p style="margin:.2em 0">${d.p}</p><div class="k" style="margin-top:12px">Görevlerin</div><ol>${d.t.map(x=>`<li>${x}</li>`).join('')}</ol><p style="margin-top:14px"><button id="phb" type="button">Görevlere başla</button></p>`;
